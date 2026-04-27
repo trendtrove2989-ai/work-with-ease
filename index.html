@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work With Ease Hero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #efe8db;
+            --orange-text: #f97316;
+            --slate-text: #596a79;
+            --btn-add-bg: #d0cbc0;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            height: 100%; /* The secret to full height */
+            width: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Logic to fix layout when dashboard opens */
+        body.dashboard-active {
+            align-items: stretch;
+            justify-content: flex-start;
+        }
+
+        .hero-container {
+            display: flex;
+            width: 100%;
+            max-width: 1400px; 
+            padding: 40px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* --- Left Side Content --- */
+        .content-left {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            /* Pulled the whole text block further left */
+            margin-left: -50px; 
+        }
+
+        /* Typography */
+        .text-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        .work-text {
+            font-family: 'Anton', sans-serif;
+            font-size: 290px; 
+            color: var(--orange-text);
+            margin: 0;
+            line-height: 0.75;
+            display: flex;
+            letter-spacing: -6px;
+        }
+
+        /* Shadow stacking logic for WORK */
+        .work-text .letter { position: relative; }
+        .work-text .w { z-index: 4; text-shadow: 20px 6px 18px rgba(0, 0, 0, 0.35); }
+        .work-text .o { z-index: 3; text-shadow: 20px 6px 18px rgba(0, 0, 0, 0.35); margin-left: -12px; } 
+        .work-text .r { z-index: 2; text-shadow: 20px 6px 18px rgba(0, 0, 0, 0.35); margin-left: -12px; }
+        .work-text .k { z-index: 1; margin-left: -12px; }
+
+        .with-text {
+            font-family: 'Butterfly', 'Dancing Script', cursive;
+            font-size: 175px; 
+            color: #000000;
+            margin: 0;
+            position: absolute;
+            top: 90px;  
+            left: 120px; 
+            z-index: 10;
+            text-shadow: 10px 10px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .ease-text {
+            font-family: 'Anton', sans-serif;
+            font-size: 290px; 
+            color: var(--slate-text);
+            margin: 0;
+            line-height: 0.85;
+            z-index: 1;
+            position: relative;
+            letter-spacing: -4px;
+            /* Pushed significantly lower */
+            margin-top: 50px; 
+            margin-left: 18px; 
+        }
+
+        /* Buttons */
+        .button-group {
+            margin-top: 55px;
+            display: flex;
+            gap: 18px;
+            margin-left: 18px; 
+        }
+
+        .btn {
+            font-family: 'Anton', sans-serif;
+            font-size: 28px; 
+            padding: 10px 28px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-add {
+            background-color: var(--btn-add-bg);
+            color: var(--slate-text);
+            border: none;
+            border-radius: 8px;
+        }
+
+        .btn-schedule {
+            background-color: transparent;
+            color: #f97316;
+            border: 2px solid #000;
+            border-radius: 12px;
+        }
+
+        /* --- Right Side Placeholder --- */
+        .ai-model-placeholder {
+            width: 550px;
+            height: 650px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* App Store Search Overlay */
+        #app-store-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(239, 232, 219, 0.7);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            width: 500px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+        .search-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            font-size: 18px;
+            outline: none;
+            margin-bottom: 20px;
+        }
+        /* Loading Bar */
+        .install-progress-container {
+            display: none;
+            width: 100%;
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .install-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--orange-text);
+            transition: width 0.3s ease-out; /* Smooth movement */
+            box-shadow: 0 0 15px var(--orange-text);
+            animation: pulse-glow 1.5s infinite;
+        }
+        .search-suggestion {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: var(--slate-text);
+            font-weight: 500;
+        }
+        .search-suggestion:hover {
+            background: #fff5f0;
+            color: var(--orange-text);
+        }
+        #search-results {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: block !important; /* Forces visibility */
+        }
+        /* Pulsing animation for the loading bar */
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 5px var(--orange-text); }
+            50% { box-shadow: 0 0 20px var(--orange-text); }
+            100% { box-shadow: 0 0 5px var(--orange-text); }
+        }
+
+        .install-progress-bar {
+            animation: pulse-glow 1.5s infinite;
+        }
+
+        /* Styling for the No App Found message */
+        .no-results {
+            padding: 20px;
+            color: var(--slate-text);
+            font-style: italic;
+            background: rgba(0,0,0,0.03);
+            border-radius: 12px;
+            margin-top: 10px;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        /* --- Schedule Hub Styles --- */
+        .task-row {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.6);
+            margin-bottom: 15px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            font-size: 18px;
+            color: var(--slate-text);
+        }
+        .task-row.done { border-left: 5px solid #22c55e; }
+        .task-row.missed { border-left: 5px solid #ef4444; }
+        .task-row.pending { border-left: 5px solid #3b82f6; }
+        
+        .task-status-box {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            display: flex; justify-content: center; align-items: center;
+            margin-right: 20px; font-weight: bold; font-size: 16px;
+        }
+        .status-done { background: #22c55e; color: white; }
+        .status-missed { background: #ef4444; color: white; }
+        .status-pending { background: #eff6ff; border: 2px solid #3b82f6; }
+        
+        .task-no { width: 50px; font-weight: bold; }
+        .task-time-col { width: 100px; font-weight: bold; color: var(--orange-text); font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: 1px; }
+        .task-desc-col { flex: 1; }
+        /* --- GLASSMORPHISM FLIP MODAL --- */
+        #auth-modal {
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 400px;
+            height: 520px; 
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            
+            /* Premium Glassmorphism Effect */
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            
+            padding: 40px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Toggle Button (Top Right) */
+        .auth-toggle {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: none;
+            border: none;
+            color: var(--orange-text);
+            font-family: 'Anton', sans-serif;
+            font-size: 16px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: transform 0.2s;
+        }
+        .auth-toggle:hover {
+            transform: scale(1.05);
+        }
+        .auth-toggle.left {
+            left: 25px;
+            right: auto;
+        }
+
+        /* Glass Inputs */
+        .auth-input-glass {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.3s;
+            color: var(--slate-text);
+        }
+        .auth-input-glass:focus {
+            border-color: var(--orange-text);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 10px rgba(249, 115, 22, 0.1);
+        }
+
+        /* Glass Buttons */
+        .auth-btn-glass {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-family: 'Anton', sans-serif;
+            font-size: 20px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            border: none;
+            margin-bottom: 15px;
+        }
+        .btn-primary-glass {
+            background: var(--orange-text);
+            color: white;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+        }
+        .btn-primary-glass:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+        }
+        .btn-google-glass {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--slate-text);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .btn-google-glass:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+        }
+        /* --- LEFT SIDE IMAGE AREA --- */
+        .image-area-left {
+            width: 500px; /* Adjust this to make the image bigger or smaller */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            margin-right: 40px; /* Gives some breathing room between the image and the text */
+        }
+
+        .hero-main-image {
+            width: 100%;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.6); /* Glassy border */
+            transition: transform 0.4s ease;
+        }
+
+        .hero-main-image:hover {
+            transform: translateY(-10px);
+        }
+    </style>
+
+    <style>
+        /* Light-theme Glassmorphism styles for the Dashboard */
+        #dashboard-container {
+            display: none; /* Hidden by default */
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--bg-color);
+            position: absolute;
+            top: 0;
+            left: 0;
+            font-family: sans-serif;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 80px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 25px;
+            z-index: 100;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.02);
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            color: var(--slate-text);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            background: white;
+        }
+
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh; /* Force full viewport height */
+            overflow: hidden;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative; /* Context for children */
+        }
+
+        #tab-contents-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%; 
+        }
+        /* Tab Bar (Browser like) */
+        .tab-bar {
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: flex-end;
+            padding: 0 15px;
+            gap: 8px;
+        }
+
+        .app-tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-bottom: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: var(--slate-text);
+            transition: background 0.2s;
+            min-width: 120px;
+            position: relative;
+        }
+
+        .app-tab.active {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-bottom: none;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.02);
+        }
+
+        .close-tab {
+            margin-left: auto;
+            font-size: 16px;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .close-tab:hover {
+            background: rgba(0,0,0,0.1);
+            color: #000;
+        }
+
+       
+
+        /* Add padding only to the All Apps grid so it still looks good */
+        #all-apps-view {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .view-header h2 {
+            font-family: 'Anton', sans-serif;
+            font-size: 40px;
+            color: var(--slate-text);
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        .btn-connect {
+            background-color: var(--orange-text);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: 'Anton', sans-serif;
+            font-size: 20px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+        }
+
+        .btn-connect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+        }
+
+        /* App Grid */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        .app-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-color: #fff;
+        }
+
+        .app-icon-large {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .app-name {
+            font-weight: bold;
+            color: var(--slate-text);
+            font-size: 18px;
+        }
+
+        /* Individual Tab View placeholders */
+        .tab-content {
+            display: none; 
+            flex: 1; 
+            width: 100%;
+            height: 100%; /* Ensures the tab content fills the container */
+            background: #fff;
+            flex-direction: column;
+        }
+        
+        /* Add this to make the iframe look seamless */
+        .app-iframe {
+            width: 100%;
+            height: 100%; /* Important: Tells webview to fill the container */
+            border: none;
+            background: #fff;
+            display: block; /* Removes any extra bottom spacing */
+        }
+
+        .tab-content h3 {
+            font-family: 'Anton', sans-serif;
+            font-size: 30px;
+            color: var(--orange-text);
+            letter-spacing: 1px;
+        }
+        /* Ensure the webview tag behaves like a block element */
+        webview {
+            display: flex;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-modal" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(239, 232, 219, 0.4); z-index: 10000; justify-content: center; align-items: center; backdrop-filter: blur(8px);">
+        
+        <div class="flip-card-inner" id="auth-flip-card">
+            
+            <div class="flip-card-front">
+                <button class="auth-toggle" onclick="document.getElementById('auth-flip-card').classList.add('flipped')">SIGN UP ➔</button>
+                
+                <h2 style="font-family: 'Anton'; color: var(--slate-text); font-size: 38px; margin-bottom: 25px;">WELCOME BACK</h2>
+                
+                <input type="email" id="login-email" placeholder="Email" class="auth-input-glass">
+                <input type="password" id="login-password" placeholder="Password" class="auth-input-glass">
+                
+                <button class="auth-btn-glass btn-primary-glass" id="btn-login">LOGIN</button>
+                <button class="auth-btn-glass btn-google-glass btn-google-auth">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" style="width: 22px; height: 22px;" alt="G">
+                    Continue with Google
+                </button>
+                
+                <p id="login-error" style="color: #ef4444; font-size: 14px; display: none; font-weight: bold; margin-top: 5px;"></p>
+            </div>
+
+            <div class="flip-card-back">
+                <button class="auth-toggle left" onclick="document.getElementById('auth-flip-card').classList.remove('flipped')">🡠 LOGIN</button>
+                
+                <h2 style="font-family: 'Anton'; color: var(--slate-text); font-size: 38px; margin-bottom: 25px;">CREATE ACCOUNT</h2>
+                
+                <input type="email" id="register-email" placeholder="Email" class="auth-input-glass">
+                <input type="password" id="register-password" placeholder="Password" class="auth-input-glass">
+                
+                <button class="auth-btn-glass btn-primary-glass" id="btn-register">REGISTER</button>
+                <button class="auth-btn-glass btn-google-glass btn-google-auth">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" style="width: 22px; height: 22px;" alt="G">
+                    Continue with Google
+                </button>
+
+                <p id="register-error" style="color: #ef4444; font-size: 14px; display: none; font-weight: bold; margin-top: 5px;"></p>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="hero-container">
+        
+        <div class="image-area-left">
+            <img src="https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY_NAME/main/image1.png" alt="Hero Image" class="hero-main-image">
+        </div>
+
+        <div class="content-left">
+            <div class="text-group">
+                <h1 class="work-text">
+                    <span class="letter w">W</span>
+                    <span class="letter o">O</span>
+                    <span class="letter r">R</span>
+                    <span class="letter k">K</span>
+                </h1>
+                
+                <h2 class="with-text">with</h2>
+                
+                <h1 class="ease-text">EASE</h1>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-add">Start working</button>
+                <button class="btn btn-schedule">SCHEDULE YOUR WORK</button> </div>
+        </div>
+
+        <div class="ai-model-placeholder"></div>
+        
+    </div>
+
+    <div id="dashboard-container">
+
+        <div class="sidebar">
+            <div class="nav-btn" id="home-btn" title="All Apps">🎛️</div>
+            <div class="nav-btn" id="schedule-nav-btn" title="Schedule" style="margin-top: 15px;">📅</div>
+            <div class="nav-btn" id="logout-btn" title="Logout" style="margin-top: auto; margin-bottom: 20px;">🚪</div>
+        </div>
+
+        <div class="workspace">
+            <div class="tab-bar" id="tab-bar">
+                </div>
+
+            <div class="content-area">
+                
+                <div id="all-apps-view">
+                    <div class="view-header">
+                        <h2>TEAM HUB</h2>
+                        <button class="btn-connect" onclick="addNewApp()">+ Connect App</button>
+                    </div>
+                    
+                    <div class="app-grid" id="app-grid">
+                        </div>
+                </div>
+                <div id="schedule-view" style="display: none; padding: 30px; flex-direction: column; height: 100%; box-sizing: border-box; overflow-y: auto;">
+                    <div class="view-header">
+                        <h2>SCHEDULE HUB</h2>
+                        <button class="btn-connect" onclick="showTaskForm()">+ Add Task</button>
+                    </div>
+                    
+                    <div id="task-form-container" style="display: none; background: rgba(255,255,255,0.6); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.1);">
+                        <input type="text" id="task-desc" placeholder="Work to do?" class="search-input" style="margin-bottom: 10px;">
+                        <input type="text" id="task-app" placeholder="On which app? (e.g., GitHub, Notion)" class="search-input" style="margin-bottom: 10px;">
+                        <input type="time" id="task-time" class="search-input" style="margin-bottom: 10px;">
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn-connect" style="font-size: 16px; padding: 8px 16px;" onclick="addTask()">Save Task</button>
+                            <button class="btn-schedule" style="font-size: 16px; padding: 8px 16px; background: transparent;" onclick="hideTaskForm()">Cancel</button>
+                        </div>
+                    </div>
+                
+                    <div id="task-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+
+                <div id="tab-contents-container">
+                    </div>
+
+            </div>
+        </div>
+    </div>
+    <div id="app-store-modal">
+        <div class="modal-content" id="modal-main">
+            <h2 style="font-family: 'Anton'; color: var(--slate-text);">AI APP SEARCH</h2>
+            <input type="text" id="app-search-field" class="search-input" placeholder="Search (e.g. GitHub, Slack, Jira)...">
+            <div id="search-results"></div>
+            <div class="install-progress-container" id="progress-cont">
+                <p id="install-text" style="font-weight: bold;">AI Agent connecting...</p>
+                <div class="install-progress-bar" id="progress-bar"></div>
+            </div>
+            <button class="btn-schedule" style="font-size: 14px; margin-top: 20px;" onclick="closeModal()">CANCEL</button>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAAklhUgV4nMNw2-nTJz9uSMsTyK2-O_wY",
+            authDomain: "time-management-f526b.firebaseapp.com",
+            projectId: "time-management-f526b",
+            storageBucket: "time-management-f526b.firebasestorage.app",
+            messagingSenderId: "470527327093",
+            appId: "1:470527327093:web:9a73dbc9d5a139038df13c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let currentUser = null;
+
+        const appUrlMap = {
+            // --- 1. Original 7 Apps ---
+            'github': 'https://github.com/login',
+            'firebase': 'https://console.firebase.google.com/',
+            'slack': 'https://slack.com/signin',
+            'notion': 'https://notion.so/login',
+            'figma': 'https://figma.com/login',
+            'chatgpt': 'https://chatgpt.com',
+            'trello': 'https://trello.com/login',
+        
+            // --- 2. Development & Version Control ---
+            'gitlab': 'https://gitlab.com/users/sign_in',
+            'vs-code': 'https://vscode.dev',
+            'postman': 'https://identity.getpostman.com/login',
+            'docker': 'https://hub.docker.com/login',
+        
+            // --- 3. Communication & Collaboration ---
+            'discord': 'https://discord.com/app',
+            'microsoft-teams': 'https://teams.microsoft.com',
+            'zoom': 'https://app.zoom.us/wc/home',
+            'whatsapp': 'https://web.whatsapp.com',
+        
+            // --- 4. Project Management & Productivity ---
+            'jira': 'https://id.atlassian.com/login',
+            'asana': 'https://app.asana.com/-/login',
+            'monday.com': 'https://auth.monday.com/',
+        
+            // --- 5. Design & Creative ---
+            'canva': 'https://www.canva.com/login',
+            'dribbble': 'https://dribbble.com/session/new',
+        
+            // --- 6. Storage & Cloud ---
+            'google-drive': 'https://drive.google.com',
+            'dropbox': 'https://www.dropbox.com/login',
+            'aws': 'https://console.aws.amazon.com',
+        
+            // --- 7. AI & Search ---
+            'gemini': 'https://gemini.google.com',
+            'perplexity': 'https://www.perplexity.ai',
+        
+            // --- 8. Social & Marketing ---
+            'linkedin': 'https://www.linkedin.com/login',
+            'twitter-(x)': 'https://x.com/i/flow/login',
+            'mailchimp': 'https://login.mailchimp.com/'
+        };
+        const localAppCache = [
+            // Development & Version Control
+            { name: 'GitHub', logoURL: 'https://cdn-icons-png.flaticon.com/512/25/25231.png' },
+            { name: 'GitLab', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968853.png' },
+            { name: 'VS Code', logoURL: 'https://cdn-icons-png.flaticon.com/512/906/906324.png' },
+            { name: 'IntelliJ IDEA', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968866.png' },
+            { name: 'Postman', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968936.png' },
+            { name: 'Docker', logoURL: 'https://cdn-icons-png.flaticon.com/512/919/919853.png' },
+            
+            // Communication & Collaboration
+            { name: 'Slack', logoURL: 'https://cdn-icons-png.flaticon.com/512/3800/3800024.png' },
+            { name: 'Discord', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968756.png' },
+            { name: 'Microsoft Teams', logoURL: 'https://cdn-icons-png.flaticon.com/512/906/906349.png' },
+            { name: 'Zoom', logoURL: 'https://cdn-icons-png.flaticon.com/512/4401/4401431.png' },
+            { name: 'WhatsApp', logoURL: 'https://cdn-icons-png.flaticon.com/512/733/733585.png' },
+    
+            // Project Management & Productivity
+            { name: 'Notion', logoURL: 'https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png' },
+            { name: 'Trello', logoURL: 'https://cdn-icons-png.flaticon.com/512/2111/2111656.png' },
+            { name: 'Jira', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968875.png' },
+            { name: 'Asana', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968840.png' },
+            { name: 'Monday.com', logoURL: 'https://cdn-icons-png.flaticon.com/512/5969/5969018.png' },
+    
+            // Design & Creative
+            { name: 'Figma', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968705.png' },
+            { name: 'Adobe Photoshop', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968516.png' },
+            { name: 'Canva', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968846.png' },
+            { name: 'Dribbble', logoURL: 'https://cdn-icons-png.flaticon.com/512/2111/2111363.png' },
+    
+            // Storage & Cloud
+            { name: 'Google Drive', logoURL: 'https://cdn-icons-png.flaticon.com/512/2991/2991147.png' },
+            { name: 'Dropbox', logoURL: 'https://cdn-icons-png.flaticon.com/512/732/732204.png' },
+            { name: 'AWS', logoURL: 'https://cdn-icons-png.flaticon.com/512/226/226771.png' },
+            { name: 'Firebase', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968859.png' },
+    
+            // AI & Search
+            { name: 'ChatGPT', logoURL: 'https://cdn-icons-png.flaticon.com/512/12222/12222588.png' },
+            { name: 'Gemini', logoURL: 'https://cdn-icons-png.flaticon.com/512/15501/15501509.png' },
+            { name: 'Perplexity', logoURL: 'https://cdn-icons-png.flaticon.com/512/11553/11553874.png' },
+            
+            // Social & Marketing
+            { name: 'LinkedIn', logoURL: 'https://cdn-icons-png.flaticon.com/512/174/174857.png' },
+            { name: 'Twitter (X)', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968958.png' },
+            { name: 'Mailchimp', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968885.png' }
+        ];
+
+        // ADD THIS MISSING LINE RIGHT HERE:
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- FIREBASE AUTH & DB SYNC ---
+            const authModal = document.getElementById('auth-modal');
+            const authError = document.getElementById('auth-error');
+
+            window.saveUserData = async () => {
+                if (!currentUser) return;
+                await setDoc(doc(db, "users", currentUser.uid), {
+                    apps: dummyApps,
+                    tasks: tasks
+                });
+            };
+
+            // --- UPDATED AUTHENTICATION LOGIC ---
+            const loginError = document.getElementById('login-error');
+            const registerError = document.getElementById('register-error');
+            const googleProvider = new GoogleAuthProvider();
+
+            // 1. Register Button
+            document.getElementById('btn-register').addEventListener('click', async () => {
+                const e = document.getElementById('register-email').value.trim();
+                const p = document.getElementById('register-password').value.trim();
+                const btn = document.getElementById('btn-register');
+                registerError.style.display = 'none';
+
+                if (!e || !p) { registerError.innerText = "Please enter both fields."; registerError.style.display = 'block'; return; }
+                
+                try {
+                    btn.innerText = "Registering...";
+                    await createUserWithEmailAndPassword(auth, e, p);
+                } catch(err) { 
+                    registerError.innerText = err.message.replace("Firebase: ", ""); 
+                    registerError.style.display = 'block'; 
+                    btn.innerText = "REGISTER"; 
+                }
+            });
+
+            // 2. Login Button
+            document.getElementById('btn-login').addEventListener('click', async () => {
+                const e = document.getElementById('login-email').value.trim();
+                const p = document.getElementById('login-password').value.trim();
+                const btn = document.getElementById('btn-login');
+                loginError.style.display = 'none';
+
+                if (!e || !p) { loginError.innerText = "Please enter your credentials."; loginError.style.display = 'block'; return; }
+
+                try {
+                    btn.innerText = "Logging in...";
+                    await signInWithEmailAndPassword(auth, e, p);
+                } catch(err) { 
+                    loginError.innerText = "Invalid Email or Password."; 
+                    loginError.style.display = 'block'; 
+                    btn.innerText = "LOGIN";
+                }
+            });
+
+            // 3. Google Sign-In (Attaches to both Google buttons)
+            document.querySelectorAll('.btn-google-auth').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const currentBtn = e.currentTarget;
+                    const originalHTML = currentBtn.innerHTML;
+                    loginError.style.display = 'none';
+                    registerError.style.display = 'none';
+
+                    try {
+                        currentBtn.innerText = "Connecting...";
+                        await signInWithPopup(auth, googleProvider); 
+                    } catch(err) {
+                        const errMsg = err.message.replace("Firebase: ", "");
+                        loginError.innerText = errMsg; loginError.style.display = 'block';
+                        registerError.innerText = errMsg; registerError.style.display = 'block';
+                        currentBtn.innerHTML = originalHTML; 
+                    }
+                });
+            });
+
+            // --- IMPROVED LOGIN BUTTON ---
+            
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                signOut(auth);
+                window.location.reload(); 
+            });
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    authModal.style.display = 'none';
+                    
+                    const docSnap = await getDoc(doc(db, "users", user.uid));
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        dummyApps = data.apps || dummyApps;
+                        tasks = data.tasks || [];
+                    } else {
+                        saveUserData(); 
+                    }
+                    renderAppGrid();
+                    renderTasks();
+                } else {
+                    authModal.style.display = 'flex';
+                }
+            });
+
+            // --- 1. Transition Logic: Hero to Dashboard ---
+            const startBtn = document.querySelector('.btn-add');
+            const heroContainer = document.querySelector('.hero-container');
+            const dashboardContainer = document.getElementById('dashboard-container');
+
+            startBtn.addEventListener('click', () => {
+                heroContainer.style.display = 'none';
+                dashboardContainer.style.display = 'flex';
+                // Activates the new CSS rules for full-screen mode
+                document.body.classList.add('dashboard-active');
+            });
+
+            // PASTE YOUR NEW CODE RIGHT HERE:
+            const scheduleNavBtn = document.getElementById('schedule-nav-btn');
+            const heroScheduleBtn = document.querySelector('.hero-container .btn-schedule');
+
+            // Link the Hero "SCHEDULE YOUR WORK" button
+            heroScheduleBtn.addEventListener('click', () => {
+                heroContainer.style.display = 'none';
+                dashboardContainer.style.display = 'flex';
+                document.body.classList.add('dashboard-active');
+                openScheduleView();
+            });
+
+            // Link the sidebar Calendar button
+            scheduleNavBtn.addEventListener('click', openScheduleView);
+            
+            // --- 2. Dashboard Logic: Data & State ---
+            // (The rest of your code continues here...)
+
+            // --- 2. Dashboard Logic: Data & State ---
+            let dummyApps = [
+                { id: 'notepad', name: 'Notepad', icon: '🗒️' }
+            ];
+            // Utility to save the text as a .txt file on the user's PC
+            window.saveNoteToDevice = function(appId) {
+                const textArea = document.getElementById(`textarea-${appId}`);
+                if (!textArea || !textArea.value) {
+                    alert("Write something in your note first!");
+                    return;
+                }
+                const blob = new Blob([textArea.value], { type: 'text/plain' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Founder_Note.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            };
+
+            let openTabs = [];
+            let activeTabId = null; // null means "All Apps" home view is active
+
+            // DOM Elements
+            const appGrid = document.getElementById('app-grid');
+            const tabBar = document.getElementById('tab-bar');
+            const tabContentsContainer = document.getElementById('tab-contents-container');
+            const allAppsView = document.getElementById('all-apps-view');
+            const homeBtn = document.getElementById('home-btn');
+            // Open the AI App Store
+            window.addNewApp = function() {
+                document.getElementById('app-store-modal').style.display = 'flex';
+                document.getElementById('app-search-field').focus();
+            };
+
+            window.closeModal = function() {
+                document.getElementById('app-store-modal').style.display = 'none';
+                resetModal();
+            };
+
+            function resetModal() {
+                document.getElementById('progress-cont').style.display = 'none';
+                document.getElementById('progress-bar').style.width = '0%';
+                document.getElementById('app-search-field').value = '';
+                document.getElementById('app-search-field').style.display = 'block';
+            }
+
+            // Detect "Enter" key to start installation
+            const GOOGLE_AI_KEY = "AIzaSyBkrpZulHTGq0Fvo-06v0VZb7NR4Y4pq9E";
+
+            async function askAIForApp(query) {
+                const prompt = `Return a JSON array of the top 3 real-world apps starting with "${query}". Include their "name" and a "logoURL" from a public CDN like Flaticon or Wikimedia. Only return JSON.`;
+                
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GOOGLE_AI_KEY}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    });
+                    const data = await response.json();
+                    const text = data.candidates[0].content.parts[0].text;
+                    return JSON.parse(text.replace(/```json|```/g, ""));
+                } catch (e) {
+                    console.error("AI Search failed, using fallback.");
+                    return []; 
+                }
+            }
+
+            // Handle Search Input
+            // 1. Handle Live Search (Cache + AI)
+            document.getElementById('app-search-field').addEventListener('input', async (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                const resultsDiv = document.getElementById('search-results');
+                
+                resultsDiv.innerHTML = '';
+                resultsDiv.style.display = 'block';
+
+                if (query.length < 1) return;
+
+                // Instant Cache Search
+                const instantMatches = localAppCache.filter(app => 
+                    app.name.toLowerCase().startsWith(query)
+                );
+                
+                instantMatches.forEach(app => renderSuggestion(app, resultsDiv));
+
+                // AI Background Search
+                if (query.length >= 2 && instantMatches.length < 3) {
+                    const aiApps = await askAIForApp(query);
+                    aiApps.forEach(app => {
+                        if (!instantMatches.find(m => m.name.toLowerCase() === app.name.toLowerCase())) {
+                            renderSuggestion(app, resultsDiv);
+                        }
+                    });
+                }
+
+                // "No App Found" Logic
+                setTimeout(() => {
+                    if (resultsDiv.innerHTML === '' && query.length > 0) {
+                        resultsDiv.innerHTML = `<div class="no-results">🤖 AI Agent: No apps found starting with "${query}"</div>`;
+                    }
+                }, 500);
+            });
+
+            // 2. Handle "Enter" Key Support
+            document.getElementById('app-search-field').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const val = e.target.value.trim();
+                    if (val) {
+                        // If they press enter, we assume a generic icon if no match is found
+                        const match = localAppCache.find(a => a.name.toLowerCase() === val.toLowerCase());
+                        const icon = match ? match.logoURL : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+                        startAIInstallation(val, icon);
+                    }
+                }
+            });
+
+            // 3. Helper to Show Suggestions
+            function renderSuggestion(app, container) {
+                const div = document.createElement('div');
+                div.className = 'search-suggestion';
+                div.innerHTML = `<img src="${app.logoURL}" style="width:25px; height:25px; margin-right:12px;"> <span>${app.name}</span>`;
+                div.onclick = () => startAIInstallation(app.name, app.logoURL);
+                container.appendChild(div);
+            }
+
+            // 4. The Unified Installation & Animation Function
+            async function startAIInstallation(appName, appIcon) {
+                const field = document.getElementById('app-search-field');
+                const resultsDiv = document.getElementById('search-results');
+                const progressCont = document.getElementById('progress-cont');
+                const progressBar = document.getElementById('progress-bar');
+                const installText = document.getElementById('install-text');
+
+                // Toggle UI
+                field.style.display = 'none';
+                resultsDiv.style.display = 'none';
+                progressCont.style.display = 'block';
+                
+                let width = 0;
+                progressBar.style.width = '0%';
+                
+                const interval = setInterval(() => {
+                    // Random increment to look like "thinking"
+                    width += Math.floor(Math.random() * 12) + 5; 
+                    
+                    if (width >= 100) {
+                        width = 100;
+                        clearInterval(interval);
+                        
+                        // Add to Dashboard
+                        const id = appName.toLowerCase().replace(/\s+/g, '-');
+                        dummyApps.push({ 
+                            id: id, 
+                            name: appName.toUpperCase(), 
+                            icon: `<img src="${appIcon}" style="width:48px;height:48px;">` 
+                        });
+                        renderAppGrid();
+                        saveUserData();
+                        
+                        setTimeout(() => {
+                            closeModal();
+                        }, 600);
+                    }
+                    
+                    progressBar.style.width = width + '%';
+                    
+                    // Changing labels based on progress
+                    if (width < 30) installText.innerText = `🤖 AI: Handshaking with ${appName}...`;
+                    else if (width < 70) installText.innerText = `🤖 AI: Syncing API endpoints...`;
+                    else installText.innerText = `🤖 AI: Finalizing Workspace Bridge...`;
+                    
+                }, 150); // Speed of updates
+            }
+
+            // Updated Reset Function
+            function resetModal() {
+                const field = document.getElementById('app-search-field');
+                const resultsDiv = document.getElementById('search-results');
+                const progressCont = document.getElementById('progress-cont');
+                
+                field.value = '';
+                field.style.display = 'block';
+                resultsDiv.innerHTML = '';
+                resultsDiv.style.display = 'block';
+                progressCont.style.display = 'none';
+                document.getElementById('progress-bar').style.width = '0%';
+            }  
+            // Helper function to show suggestions
+            function renderSuggestion(app, container) {
+                const div = document.createElement('div');
+                div.className = 'search-suggestion';
+                div.style.display = 'flex';
+                div.style.alignItems = 'center';
+                div.style.padding = '10px';
+                div.style.cursor = 'pointer';
+                div.innerHTML = `<img src="${app.logoURL}" style="width:25px; margin-right:10px;"> <span>${app.name}</span>`;
+                div.onclick = () => startAIInstallation(app.name, app.logoURL);
+                container.appendChild(div);
+            }
+
+           
+            // --- 3. Render App Grid ---
+            function renderAppGrid() {
+                appGrid.innerHTML = '';
+                dummyApps.forEach(app => {
+                    const card = document.createElement('div');
+                    card.className = 'app-card';
+                    card.innerHTML = `
+                        <div class="app-icon-large">${app.icon}</div>
+                        <div class="app-name">${app.name}</div>
+                    `;
+                    card.onclick = () => openAppTab(app);
+                    appGrid.appendChild(card);
+                });
+            }
+
+            // --- 4. Tab Management Logic ---
+            // --- 4. Tab Management Logic ---
+            function openAppTab(app) {
+                if (!openTabs.find(t => t.id === app.id)) {
+                    openTabs.push(app);
+                    
+                    const contentDiv = document.createElement('div');
+                    contentDiv.className = 'tab-content';
+                    contentDiv.id = `content-${app.id}`;
+            
+                    // 1. Handle the Notepad App
+                    if (app.id === 'notepad') {
+                        contentDiv.innerHTML = `
+                            <div style="width: 100%; height: 100%; display: flex; flex-direction: column; padding: 20px; box-sizing: border-box;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                    <h3 style="margin: 0; font-family: 'Anton'; color: var(--slate-text);">${app.icon} QUICK NOTES</h3>
+                                    <button class="btn-connect" style="font-size: 14px; padding: 8px 15px;" onclick="saveNoteToDevice('${app.id}')">SAVE TO PC</button>
+                                </div>
+                                <textarea id="textarea-${app.id}" style="flex: 1; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); padding: 20px; font-family: sans-serif; font-size: 18px; resize: none; background: rgba(255,255,255,0.6); outline: none; line-height: 1.6;" placeholder="Type your ideas here..."></textarea>
+                            </div>
+                        `;
+                    } 
+                    // 2. Handle all other Web Apps (GitHub, Slack, etc.)
+                    // Inside your openAppTab function, replace the webview template:
+                    else {
+                        const targetUrl = appUrlMap[app.id] || `https://www.google.com/search?q=${app.name}`;
+                        
+                        contentDiv.innerHTML = `
+                            <webview 
+                                src="${targetUrl}" 
+                                style="width:100%; height:100%; display:flex;" 
+                                useragent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+                                allowpopups
+                            ></webview>
+                        `;
+                    }
+            
+                    tabContentsContainer.appendChild(contentDiv);
+                }
+                setActiveTab(app.id);
+            }
+
+            function renderTabs() {
+                tabBar.innerHTML = '';
+                openTabs.forEach(app => {
+                    const tab = document.createElement('div');
+                    tab.className = `app-tab ${activeTabId === app.id ? 'active' : ''}`;
+                    tab.innerHTML = `
+                        <span>${app.icon}</span> ${app.name}
+                        <span class="close-tab" onclick="closeTab(event, '${app.id}')">✕</span>
+                    `;
+                    tab.onclick = () => setActiveTab(app.id);
+                    tabBar.appendChild(tab);
+                });
+            }
+
+            // REPLACE existing setActiveTab with this:
+            function setActiveTab(id) {
+                activeTabId = id;
+                
+                // Hide schedule view by default when switching tabs
+                document.getElementById('schedule-view').style.display = 'none';
+                allAppsView.style.display = (id === null) ? 'flex' : 'none';
+                
+                openTabs.forEach(app => {
+                    const content = document.getElementById(`content-${app.id}`);
+                    if(content) content.style.display = (app.id === id) ? 'flex' : 'none';
+                });
+            
+                renderTabs();
+            }
+            
+            // ADD this new helper function right below it:
+            function openScheduleView() {
+                activeTabId = null; // Deselect tabs
+                allAppsView.style.display = 'none';
+                openTabs.forEach(app => {
+                    const content = document.getElementById(`content-${app.id}`);
+                    if(content) content.style.display = 'none';
+                });
+                document.getElementById('schedule-view').style.display = 'flex';
+                renderTabs();
+            }
+
+            // Must attach to window for inline onclick handler from dynamically created elements
+            window.closeTab = function(event, id) {
+                event.stopPropagation(); // Prevents clicking the tab itself when clicking close
+                
+                // Remove from array
+                openTabs = openTabs.filter(t => t.id !== id);
+                
+                // Remove DOM element
+                const content = document.getElementById(`content-${id}`);
+                if(content) content.remove();
+
+                // Logic to determine what to show next
+                if (activeTabId === id) {
+                    if (openTabs.length > 0) {
+                        // Switch to the last open tab
+                        setActiveTab(openTabs[openTabs.length - 1].id);
+                    } else {
+                        // No tabs left, go to home
+                        setActiveTab(null);
+                    }
+                } else {
+                    renderTabs(); // Just re-render to remove the closed tab from UI
+                }
+            };
+
+            // Sidebar Home Button functionality
+            homeBtn.addEventListener('click', () => {
+                setActiveTab(null);
+            });
+
+            // Initialize Grid
+            renderAppGrid();
+
+            // --- SCHEDULE & ALARM LOGIC ---
+            let tasks = [];
+            let currentRingingTaskId = null;
+
+            // Expose functions globally for HTML onclick attributes
+            window.showTaskForm = () => document.getElementById('task-form-container').style.display = 'block';
+            window.hideTaskForm = () => {
+                document.getElementById('task-form-container').style.display = 'none';
+                document.getElementById('task-desc').value = '';
+                document.getElementById('task-app').value = '';
+                document.getElementById('task-time').value = '';
+            };
+
+            window.addTask = () => {
+                const desc = document.getElementById('task-desc').value;
+                const app = document.getElementById('task-app').value;
+                const time = document.getElementById('task-time').value;
+                
+                if(!desc || !time) {
+                    alert("Please fill in the work description and time!");
+                    return;
+                }
+                
+                tasks.push({
+                    id: Date.now(),
+                    desc: desc,
+                    app: app || "General",
+                    time: time,
+                    status: 'pending' // pending, done, missed
+                });
+                
+                hideTaskForm();
+                renderTasks();
+                saveUserData();
+            };
+
+            function renderTasks() {
+                const list = document.getElementById('task-list');
+                list.innerHTML = '';
+                
+                // Sort tasks by time
+                tasks.sort((a, b) => a.time.localeCompare(b.time)).forEach((task, index) => {
+                    let statusContent = '';
+                    if(task.status === 'done') statusContent = '✔️';
+                    if(task.status === 'missed') statusContent = '❌';
+
+                    const row = document.createElement('div');
+                    row.className = `task-row ${task.status}`;
+                    row.innerHTML = `
+                        <div class="task-status-box status-${task.status}">${statusContent}</div>
+                        <div class="task-no">#${index + 1}</div>
+                        <div class="task-time-col">${task.time}</div>
+                        <div class="task-desc-col">
+                            <div style="font-weight: bold; font-size: 20px;">${task.desc}</div>
+                            <div style="font-size: 14px; color: #888; margin-top: 5px;">App: ${task.app}</div>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                });
+            }
+
+            // Alarm loop - checks the time every second
+            setInterval(() => {
+                const now = new Date();
+                // Format to HH:MM (24 hour)
+                const currentHours = now.getHours().toString().padStart(2, '0');
+                const currentMins = now.getMinutes().toString().padStart(2, '0');
+                const currentTimeStr = `${currentHours}:${currentMins}`;
+                
+                tasks.forEach(task => {
+                    if(task.status === 'pending' && task.time === currentTimeStr && currentRingingTaskId !== task.id) {
+                        triggerAlarm(task);
+                    }
+                });
+            }, 1000);
+
+            function triggerAlarm(task) {
+                currentRingingTaskId = task.id;
+                document.getElementById('alarm-desc').innerText = task.desc;
+                document.getElementById('alarm-app').innerText = "Opening app context: " + task.app;
+                document.getElementById('alarm-modal').style.display = 'flex';
+                document.getElementById('alarm-sound').play();
+            }
+
+            window.markAlarmDone = () => {
+                const task = tasks.find(t => t.id === currentRingingTaskId);
+                if(task) task.status = 'done';
+                saveUserData();
+                closeAlarm();
+            };
+
+            window.markAlarmMissed = () => {
+                const task = tasks.find(t => t.id === currentRingingTaskId);
+                if(task) task.status = 'missed';
+                saveUserData();
+                closeAlarm();
+            };
+
+            function closeAlarm() {
+                document.getElementById('alarm-modal').style.display = 'none';
+                const sound = document.getElementById('alarm-sound');
+                sound.pause();
+                sound.currentTime = 0;
+                currentRingingTaskId = null;
+                renderTasks();
+            }
+            
+        });
+    </script>
+        <div id="alarm-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; flex-direction: column; backdrop-filter: blur(5px);">
+            <div style="background: white; padding: 40px; border-radius: 20px; text-align: center; max-width: 400px; box-shadow: 0 0 30px rgba(249, 115, 22, 0.5);">
+                <h1 style="font-family: 'Anton'; color: var(--orange-text); font-size: 60px; margin: 0; animation: shake 0.5s infinite;">⏰ ALARM!</h1>
+                <p id="alarm-desc" style="font-size: 24px; color: var(--slate-text); margin: 20px 0; font-weight: bold;"></p>
+                <p id="alarm-app" style="font-size: 18px; color: #888; margin-bottom: 30px;"></p>
+                <button class="btn-connect" style="width: 100%; margin-bottom: 10px; background: #22c55e;" onclick="markAlarmDone()">Mark as Done ✔️</button>
+                <button class="btn-schedule" style="width: 100%; border-color: #ef4444; color: #ef4444;" onclick="markAlarmMissed()">Dismiss (Missed) ❌</button>
+            </div>
+        </div>
+        <audio id="alarm-sound" loop>
+            <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+        </audio>
+</body>
+</html>

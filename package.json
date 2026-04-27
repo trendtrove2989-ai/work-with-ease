@@ -1,0 +1,30 @@
+{
+  "name": "hakathon-project",
+  "version": "1.0.0",
+  "description": "AI Work With Ease Hero Application",
+  "main": "main.js",
+  "author": "Ahmad Farooq",
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "electron-forge make"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^7.0.0",
+    "@electron-forge/maker-squirrel": "^7.11.1",
+    "electron": "^30.0.0"
+  },
+  "config": {
+    "forge": {
+      "packagerConfig": {},
+      "makers": [
+        {
+          "name": "@electron-forge/maker-squirrel",
+          "config": {
+            "name": "hakathon_project"
+          }
+        }
+      ]
+    }
+  }
+}
