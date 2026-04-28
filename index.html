@@ -36,23 +36,62 @@
             justify-content: flex-start;
         }
 
+        /* Container needs to span full width/height */
         .hero-container {
             display: flex;
-            width: 100%;
-            max-width: 1400px; 
-            padding: 40px;
+            width: 100vw;
+            height: 100vh;
+            max-width: none; /* Remove the 1400px limit */
+            padding: 0;      /* Remove padding for a flush look */
             justify-content: space-between;
-            align-items: center;
+            align-items: stretch; /* Make children fill height */
         }
-
-        /* --- Left Side Content --- */
+        
+        /* Image side: Cover 50% of the screen */
+        .image-area-left {
+            flex: 1; /* Takes up equal half */
+            width: 50%;
+            margin-right: 0; 
+            overflow: hidden;
+        }
+        
+        .hero-main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* This makes the image fill the area without stretching */
+            border-radius: 0;  /* Remove radius for the "full side" look */
+            box-shadow: none;
+            border: none;
+        }
+        
+        /* Content side: Cover 50% of the screen */
         .content-left {
+            flex: 1;
             display: flex;
             flex-direction: column;
-            position: relative;
-            /* Pulled the whole text block further left */
-            margin-left: -50px; 
+            justify-content: center;
+            align-items: flex-start; /* Align text to the left of the right half */
+            padding-left: 80px;      /* Gutter between image and text */
+            margin-left: 0;
+            background-color: var(--bg-color);
         }
+        
+        /* Adjust text sizes to fit the new layout */
+        .work-text, .ease-text {
+            font-size: 18vw; /* Scales with screen width */
+        }
+        
+        .with-text {
+            font-size: 8vw;
+            top: 5vw;
+            left: 6vw;
+        }
+        
+        .ease-text {
+            margin-top: 20px;
+        }
+
+
 
         /* Typography */
         .text-group {
@@ -397,23 +436,10 @@
             transform: translateY(-2px);
         }
         /* --- LEFT SIDE IMAGE AREA --- */
-        .image-area-left {
-            width: 500px; /* Adjust this to make the image bigger or smaller */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 5;
-            margin-right: 40px; /* Gives some breathing room between the image and the text */
-        }
+        
+    
 
-        .hero-main-image {
-            width: 100%;
-            height: auto;
-            border-radius: 24px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-            border: 2px solid rgba(255, 255, 255, 0.6); /* Glassy border */
-            transition: transform 0.4s ease;
-        }
+
 
         .hero-main-image:hover {
             transform: translateY(-10px);
@@ -705,11 +731,10 @@
     </div>
 
     <div class="hero-container">
-        
         <div class="image-area-left">
-            <img src="https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY_NAME/main/image1.png" alt="Hero Image" class="hero-main-image">
+            <img src="https://i.ibb.co/S4qp5FYk/Blue-White-Bold-UIUX-Fashion-Collection-Poster-199-5-x-59-4-cm-119-4-x-59-4-cm-59-4-x-59-4-cm.png" alt="Hero Image" class="hero-main-image">
         </div>
-
+    
         <div class="content-left">
             <div class="text-group">
                 <h1 class="work-text">
@@ -718,19 +743,17 @@
                     <span class="letter r">R</span>
                     <span class="letter k">K</span>
                 </h1>
-                
                 <h2 class="with-text">with</h2>
-                
                 <h1 class="ease-text">EASE</h1>
             </div>
-
+    
             <div class="button-group">
                 <button class="btn btn-add">Start working</button>
-                <button class="btn btn-schedule">SCHEDULE YOUR WORK</button> </div>
+                <button class="btn btn-schedule">SCHEDULE YOUR WORK</button>
+            </div>
         </div>
-
-        <div class="ai-model-placeholder"></div>
         
+        <div class="ai-model-placeholder"></div>
     </div>
 
     <div id="dashboard-container">
@@ -833,6 +856,8 @@
             'microsoft-teams': 'https://teams.microsoft.com',
             'zoom': 'https://app.zoom.us/wc/home',
             'whatsapp': 'https://web.whatsapp.com',
+            'email': 'https://mail.google.com/',
+            'gmail': 'https://mail.google.com/',
         
             // --- 4. Project Management & Productivity ---
             'jira': 'https://id.atlassian.com/login',
@@ -872,7 +897,8 @@
             { name: 'Microsoft Teams', logoURL: 'https://cdn-icons-png.flaticon.com/512/906/906349.png' },
             { name: 'Zoom', logoURL: 'https://cdn-icons-png.flaticon.com/512/4401/4401431.png' },
             { name: 'WhatsApp', logoURL: 'https://cdn-icons-png.flaticon.com/512/733/733585.png' },
-    
+            { name: 'Email', logoURL: 'https://cdn-icons-png.flaticon.com/512/732/732200.png' },
+            { name: 'Gmail', logoURL: 'https://cdn-icons-png.flaticon.com/512/5968/5968534.png' },
             // Project Management & Productivity
             { name: 'Notion', logoURL: 'https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png' },
             { name: 'Trello', logoURL: 'https://cdn-icons-png.flaticon.com/512/2111/2111656.png' },
@@ -1007,7 +1033,26 @@
                     authModal.style.display = 'flex';
                 }
             });
-
+            const nNot = document.getElementById('nNot');
+            const eAud = document.getElementById('eAud');
+            
+            window.simEml = () => {
+                nNot.innerText = "📧 NEW EMAIL: A mail has come to you!";
+                nNot.style.display = 'block';
+                
+                eAud.currentTime = 0;
+                eAud.play().catch(e => {});
+            
+                // This keeps the notification visible for 5 seconds before hiding it
+                setTimeout(() => { 
+                    nNot.style.display = 'none'; 
+                }, 5000); 
+            };
+            
+            // This triggers the fake email after exactly 5 minutes (300,000 ms)
+            setTimeout(() => {
+                window.simEml();
+            }, 300000);
             // --- 1. Transition Logic: Hero to Dashboard ---
             const startBtn = document.querySelector('.btn-add');
             const heroContainer = document.querySelector('.hero-container');
@@ -1495,5 +1540,7 @@
         <audio id="alarm-sound" loop>
             <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
         </audio>
+        <div id="nNot" style="position:fixed;bottom:20px;right:20px;background:#f97316;color:#fff;padding:15px 25px;border-radius:8px;display:none;z-index:10001;font-family:'Anton',sans-serif;box-shadow:0 4px 15px rgba(0,0,0,0.2);"></div>
+        <audio id="eAud" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
 </body>
 </html>
